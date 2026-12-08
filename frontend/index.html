@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady – Client Brief Clarity</title>
+<meta name="claude:search" content="BriefReady is a project brief review tool. A person pastes a client request and sees what is confirmed, unclear or missing, then gets an editable brief and client questions. Shown as a dashboard with a sidebar and six connected sections. Pasting the client’s reply marks open points resolved and updates the brief. Similar to a requirements checklist or scope review tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f5f9;--surface:#fff;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--hl:#fde68a;--ok:#059669;--warn:#b45309;--bad:#dc2626;--accent:#2563eb;--accent-d:#1d4ed8;--green:#10b981;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+h1,h2,h3{font-weight:700;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,4vw,38px)} h2{font-size:24px} h3{font-size:18px}
+p{margin:0}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+nav{background:linear-gradient(180deg,#0f172a,#0b1220);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-size:1.5rem;font-weight:800;color:#fff;padding:0 12px 16px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.brand span{color:#60a5fa}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#cbd5e1;font:500 15px inherit;font-family:inherit;padding:12px 14px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button[aria-current=page]{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.ub{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 6px;border-top:1px solid rgba(255,255,255,.08);color:#fff}
+.ub b{display:block;font-size:.9rem;line-height:1.2}.ub span{font-size:.75rem;color:#94a3b8}
+.av{width:38px;height:38px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+nav button.lo{justify-content:center;border:1px solid rgba(255,255,255,.2);padding:9px;font-size:14px;margin-top:6px}
+main{padding:36px clamp(18px,4vw,56px) 60px;max-width:1100px;width:100%}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:#fff;border:2px solid var(--accent);border-radius:8px;padding:10px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.green{background:var(--green);border-color:var(--green)}.btn.green:hover{background:#0da271;border-color:#0da271}
+.btn.white{background:#fff;border-color:#fff;color:var(--accent)}
+.btn.lg{padding:14px 28px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.dk .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}.dk .btn.ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+.sub{color:var(--mute);max-width:60ch;margin-top:10px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:start;margin-bottom:36px}
+.demo{background:var(--surface);border-radius:12px;padding:22px;box-shadow:0 4px 12px rgba(0,0,0,.05);border-left:6px solid var(--accent)}
+.demo .req{font-weight:600;font-size:18px;margin-bottom:16px}
+mark.ok{background:var(--hl);color:inherit;padding:1px 3px;border-radius:3px}
+mark.un{background:none;color:inherit;border-bottom:2px dashed var(--warn)}
+.row{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.tag{font-weight:700;min-width:84px}
+.t-ok{color:var(--ok)}.t-un{color:var(--warn)}.t-mi{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 36px}
+.card{background:var(--surface);border:0;border-left:6px solid var(--accent);border-radius:12px;padding:20px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:block;width:100%;box-shadow:0 4px 12px rgba(0,0,0,.05);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(37,99,235,.14)}
+.card h3{margin-bottom:6px}.card p{color:var(--mute);font-size:14.5px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+.flow li{counter-increment:s;background:var(--surface);border-radius:32px;border:1.5px solid #bfdbfe;color:var(--accent);padding:8px 18px;font-weight:600}
+.flow li::before{content:counter(s)". ";opacity:.7}
+.note{margin-top:26px;color:var(--mute);font-size:14px;border-left:3px solid var(--accent);padding-left:12px;max-width:70ch}
+textarea,input[type=text],input[type=email],input[type=password]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:16px/1.5 inherit;font-family:inherit;transition:border-color .3s}
+textarea{min-height:220px;margin:18px 0 14px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
+.empty{background:var(--surface);border:2px dashed #bfdbfe;border-radius:12px;padding:28px;margin-top:20px}
+.empty p{margin:8px 0 16px;color:var(--mute)}
+.orig{background:#f8fafc;border:2px solid var(--line);border-radius:8px;padding:16px;margin-top:18px;white-space:pre-wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;align-items:start}
+.panel{min-width:0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.vgrid .item{margin-top:0;cursor:default}
+.big{font-size:36px;font-weight:800;color:var(--accent);margin-top:6px}
+.big span{font-size:16px;font-weight:500;color:var(--mute)}
+.dec{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px}
+.dec li{padding:7px 0;border-top:1px solid var(--line)}
+.dec span{display:inline-block;min-width:96px;font-weight:700;font-size:14px}
+.bsec{margin-bottom:20px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bhead .tag{min-width:0;font-size:14px}
+.bsec textarea{min-height:0;margin:8px 0 0;font-size:15px}
+.link{background:none;border:0;color:var(--accent);font:600 14px inherit;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.cl{list-style:none;padding:0;margin:14px 0 0}
+.cl li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.cl input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.cl input[type=text]{border:1px solid transparent;padding:6px 8px}
+.cl input[type=text]:hover{border-color:var(--line)}
+.cl .done{text-decoration:line-through;color:var(--mute)}
+.cl small{grid-column:2;color:var(--mute);font-size:13px;padding-left:9px}
+.qrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;margin-top:8px}
+.qrow textarea{min-height:0;margin:0;font-size:15px}
+.qrow .btn{padding:8px 14px}
+select{font:inherit;font-size:15px;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:8px}
+.skip:focus{left:8px;z-index:20;background:#fff;color:var(--ink);padding:8px 14px;border-radius:6px;border:1px solid var(--line)}
+main:focus{outline:none}
+.meter{background:var(--surface);border-radius:12px;padding:20px;margin:0 0 24px;box-shadow:0 4px 12px rgba(0,0,0,.05);border-top:4px solid var(--accent)}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.grp{margin-bottom:22px}
+.item{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;cursor:pointer}
+.item.on{box-shadow:0 0 0 2px var(--accent)}
+.item b{display:block}
+.item .q{display:block;font-weight:600;font-size:16px;margin:2px 0}
+.item .why,.miss span{color:var(--mute);font-size:14px;display:block}
+.miss{border-top:1px solid var(--line);padding:9px 0}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px;max-width:420px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.fg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.fg2 .item{margin-top:0;height:100%}
+.fg2 .miss{margin:0;border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;background:var(--surface);padding:12px 14px}
+.fg2.qg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.fg2 .qrow{margin-top:0;grid-template-columns:1fr;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:10px}
+.fg2 .qrow .btn{justify-self:start}
+.impact-note{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;color:var(--mute);font-size:13px;line-height:1.45}
+.impact-tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#dbeafe;color:#1e40af;font-weight:700;white-space:nowrap}
+
+.warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:14px}
+/* landing + auth (KhabarAI look) */
+.container{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}
+.lh{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:200;background:#0f172a;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:12px}
+.logo{font-size:1.7rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}.logo span{color:#60a5fa}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.lhero{min-height:100vh;background:linear-gradient(160deg,#0f172a 0%,#111c3a 55%,#1e3a8a 100%);display:flex;align-items:center;position:relative;overflow:hidden;padding:100px 0 40px}
+.hc{position:relative;z-index:2;max-width:620px}
+.hc h1{font-size:3.2rem;font-weight:800;color:#fff;line-height:1.18;margin-bottom:20px}.hc h1 span{color:#60a5fa}
+.hc p{font-size:1.1rem;color:#cbd5e1;margin-bottom:32px;line-height:1.75}
+.badge{display:inline-flex;gap:6px;background:rgba(37,99,235,.22);border:1.5px solid rgba(96,165,250,.4);color:#93c5fd;padding:6px 14px;border-radius:32px;font-size:.8rem;font-weight:600;margin-bottom:20px}
+.stats{display:flex;margin-top:48px;flex-wrap:wrap;background:rgba(255,255,255,.06);border-radius:16px;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.stat{text-align:center;padding:20px 24px;flex:1;border-right:1px solid rgba(255,255,255,.12)}.stat:last-child{border:0}
+.stat b{display:block;font-size:1.7rem;font-weight:800;color:#60a5fa;line-height:1}.stat span{font-size:.78rem;color:#94a3b8}
+.hv{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:440px;z-index:1;pointer-events:none;background:#f1f5f9;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hv .mt{font-weight:800;margin-bottom:10px}
+.hv .mc{background:#fff;border-left:5px solid;border-radius:10px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column}
+.hv .mc span{color:var(--mute);font-size:.78rem}
+.sec{padding:80px 0;background:#fff}.sec.alt{background:var(--bg)}
+.sect{text-align:center;margin-bottom:48px}.sect h2{font-size:2.2rem;font-weight:800}.sect p{color:var(--mute);max-width:560px;margin:10px auto 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.fc{background:#fff;border-radius:12px;padding:30px 26px;box-shadow:0 4px 12px rgba(0,0,0,.05);border-left:6px solid;transition:transform .25s,box-shadow .25s}
+.fc:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(37,99,235,.12)}
+.fi{width:56px;height:56px;border-radius:12px;color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.fc p{color:var(--mute);font-size:.92rem;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px}
+.step{text-align:center;padding:24px 16px}.step i{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font:800 1.3rem sans-serif;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.step p{color:var(--mute);font-size:.9rem}
+.cta{background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:80px 0;text-align:center}.cta h2{color:#fff;font-size:2.4rem;font-weight:800;margin-bottom:14px}.cta p{color:rgba(255,255,255,.8);margin-bottom:30px}
+.foot{background:#0f172a;color:#94a3b8;padding:36px 0;font-size:.85rem}.foot .logo{margin-bottom:10px;font-size:1.4rem}
+.aw{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(160deg,#0f172a,#1e3a8a)}
+.ac{width:100%;max-width:460px;background:#fff;border-radius:16px;padding:36px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.ac .logo{color:var(--accent);justify-content:center;font-size:2rem}.ac .logo span{color:#0f172a}
+.at{display:flex;margin:22px 0;border-bottom:2px solid var(--line)}
+.at button{flex:1;padding:12px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;font:600 16px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
+.at button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.fg{margin-bottom:16px}.fg label{display:block;margin-bottom:6px;font-weight:600}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--mute);font-size:.8rem}.or i{height:1px;background:var(--line);flex:1}
+.back{background:none;border:0;color:var(--mute);cursor:pointer;font:600 15px inherit;font-family:inherit;margin-bottom:10px}
+@media(max-width:1000px){.hv{display:none}}
+@media(max-width:820px){
+.two{grid-template-columns:1fr}
+.app{grid-template-columns:1fr}
+nav{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px;gap:4px}
+.brand,.ub{display:none}
+nav button{width:auto;white-space:nowrap;margin:0}
+nav button.lo{margin:0}
+.hc h1{font-size:2.3rem}
+.hero,.cards{grid-template-columns:1fr}}
+.ver{display:block;font-size:13px;color:var(--ok);font-weight:600;margin-top:4px}
+.aud{list-style:none;padding:0;margin:14px 0 0}
+.aud>li{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:10px 0;border-top:1px solid var(--line)}
+.pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.pill.good{background:#d1fae5;color:#065f46}.pill.amber{background:#fef3c7;color:#92400e}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="./api-client.js"></script>
+<script>
+const h = React.createElement, { useState, useEffect, useRef } = React;
+const SAMPLE = "Build a modern website for my restaurant quickly. It should have online ordering and a contact page.";
+const SAMPLES = [
+  { name: "Restaurant website (vague)", text: SAMPLE },
+  { name: "Mobile app", text: "I need an Android app for my gym where members can book classes and get push notifications. Please make it user-friendly and affordable." },
+  { name: "Logo design", text: "Need a logo for my bakery. Something simple and professional. I will send the name and colours next week. 3 concepts please, final files in SVG and PNG." },
+  { name: "Content writing", text: "We need 10 blog posts about personal finance for beginners. Each around 800 words. Deadline is 30 January." },
+  { name: "Well-specified website", text: "Build a 5-page website for my law firm with a contact form and about page. Budget is ₹40,000. Deadline is 20 February. I will provide all text and images. Two rounds of revisions. Final approval by the partners. Hosting on Netlify." },
+  { name: "Client rules things out", text: "Build a website for my cafe with a menu page and online ordering. No blog and no payments for now. Budget is ₹30,000. Deadline is 15 March." },
+  { name: "One-line request", text: "Make me a good website asap" },
+];
+const FEATURES = [
+  ["Website", /\bweb ?sites?\b/i, "Deliverable"],
+  ["Web app", /\bweb ?app(lication)?\b/i, "Deliverable"],
+  ["Mobile app", /\b(mobile|android|ios) app\b/i, "Deliverable"],
+  ["Landing page", /\blanding page\b/i, "Deliverable"],
+  ["Logo", /\blogo\b/i, "Deliverable"],
+  ["Online ordering", /\bonline (ordering|orders?)\b/i, "Feature"],
+  ["Contact page", /\bcontact (page|form)\b/i, "Feature"],
+  ["About page", /\babout (us )?page\b/i, "Feature"],
+  ["Payments", /\bpayments?( gateway)?\b/i, "Feature"],
+  ["Booking", /\b(online )?(booking|reservations?)\b/i, "Feature"],
+  ["Login", /\b(login|sign[- ]?up|user accounts?)\b/i, "Feature"],
+  ["Blog", /\bblog\b/i, "Feature"],
+  ["Gallery", /\bgallery\b/i, "Feature"],
+  ["Admin panel", /\badmin (panel|dashboard)\b/i, "Feature"],
+  ["Content writing", /\b(articles?|blog posts?|copywriting|content writing|website copy|ebook|newsletter)\b/i, "Deliverable"],
+  ["Brand identity", /\b(brand identity|branding|brand guidelines)\b/i, "Deliverable"],
+  ["Social media posts", /\bsocial media (posts?|graphics?|designs?)\b/i, "Deliverable"],
+  ["Push notifications", /\bpush notifications?\b/i, "Feature"],
+  ["Chat", /\b(in-app chat|chat feature|messaging)\b/i, "Feature"],
+];
+const VAGUE = [
+  ["Modern", /\bmodern\b/i, "Style is personal and no reference design is given.", "Which design style do you prefer?"],
+  ["Quickly", /\b(quickly|quick|fast|soon)\b/i, "A speed word with no date attached.", "What is the exact deadline?"],
+  ["ASAP", /\b(asap|urgent(ly)?|as soon as possible)\b/i, "Urgency with no delivery date.", "By which date is delivery required?"],
+  ["Simple", /\b(simple|basic|minimal|clean)\b/i, "Can mean few pages, few features or a plain design.", "Which features should be included?"],
+  ["User-friendly", /\b(user[- ]friendly|easy to use|intuitive)\b/i, "Has no measurable meaning without knowing the users.", "Who are the target users?"],
+  ["Affordable", /\b(affordable|cheap|low[- ]cost|budget[- ]friendly|reasonable (price|cost|rate))\b/i, "Means a different amount to different people.", "What is your budget range?"],
+  ["Professional", /\b(professional|nice|good|cool|attractive|beautiful|premium|stylish|engaging|creative|catchy|compelling)\b/i, "A quality word that depends on taste.", "Can you share a site or brand you like?"],
+  ["Etc.", /\b(etc\.?|and so on|some other)\b/i, "Hides items the client has not listed.", "Can you list every item you expect?"],
+];
+const DAY = "(monday|tuesday|wednesday|thursday|friday|saturday|sunday)", MON = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+const NUM = "one|two|three|four|five|six|seven|eight|nine|ten|twelve";
+const FACTS = [
+  ["Number of pages", /\b\d+(\s*-\s*\d+)?[\s-]*pages?\b/i, "How many pages should the website contain?", "Must-ask"],
+  ["Deadline", new RegExp("\\b(by|before|until|on)\\s+(the\\s+)?(\\d{1,2}(st|nd|rd|th)?\\s+)?" + MON + "(\\s+\\d{1,2})?|\\b(by|before)\\s+" + DAY + "|\\b(within|in|under)\\s+(\\d+|" + NUM + ")\\s+(days?|weeks?|months?)\\b|\\b(\\d+|" + NUM + ")\\s+(days?|weeks?|months?)\\s+(max|maximum|at most)\\b|\\b(deadline|due|delivery)\\s*(date)?\\s*(is|:|-|on|by)?\\s*(the\\s+)?(\\d{1,2}(st|nd|rd|th)?\\s+" + MON + "|" + MON + "\\s+\\d{1,2})|\\b(tomorrow|next week|end of (the )?(week|month))\\b", "i"), "What is the expected delivery date?", "Must-ask"],
+  ["Budget", /(₹|rs\.?|inr|\$|usd)\s?\d[\d,.]*\s?(k|lakhs?)?|\bbudget\b[^.,;]*\d[\d,.]*(\s?(k|lakhs?|rupees|rs|inr|usd))?/i, "What is your allocated budget?", "Must-ask"],
+  ["Content provider", /\b(i|we|[a-z]+ (team|designer|company))(’ll|'ll| will| can)?\s+(will\s+)?(send|provide|supply|share|give)\b[^.]*\b(content|text|copy|images?|photos?|logo|name|colou?rs?|files?|materials?|assets|details|brand)\b|\b(content|text|images?|photos?)\b[^.]*\b(provided|supplied|sent)\b/i, "Who will provide the website content?", "Should-ask"],
+  ["Revisions", /\b(\d+|one|two|three|four|five)\s+(rounds? of\s+)?(revisions?|changes|edits)\b|\bunlimited revisions\b/i, "How many rounds of changes are included?", "Should-ask"],
+  ["Definition of done", /\b(done when|complete when|acceptance criteria|sign[- ]?off|final approval)\b/i, "How will we both know the work is finished?", "Should-ask"],
+  ["Hosting and domain", /\b(hosting|domain|godaddy|namecheap|netlify|vercel)\b/i, "Who will arrange hosting and domain?", "Should-ask"],
+];
+const TYPES = { website: "Website", app: "App", logo: "Logo", writing: "Content writing" };
+const TFIRST = {
+  app: ["Platforms", /\b(android|ios|iphone|ipad|cross[- ]platform)\b/i, "Which platforms should the app run on, such as Android, iOS or both?", "Must-ask"],
+  logo: ["Number of concepts", /\b\d+\s+(logo\s+)?(concepts?|options?|designs?|drafts?|variations?)\b/i, "How many logo concepts do you expect?", "Must-ask"],
+  writing: ["Length and quantity", /\b\d[\d,]*\s*(\+\s*)?(words?|articles?|blog posts?|posts?|pieces)\b/i, "How many pieces do you need, and how long should each be?", "Must-ask"],
+};
+const TLAST = {
+  app: ["Backend and store accounts", /\b(backend|server|api|firebase|play store|app store|developer account)\b/i, "Who will set up the backend and the app store accounts?", "Should-ask"],
+  logo: ["File formats", /\b(svg|png|eps|vector|file formats?|source files?)\b/i, "Which file formats do you need delivered?", "Should-ask"],
+  writing: ["Audience and tone", /\b(target audience|audience|readers|tone of voice|tone|for (beginners|students|kids|parents|professionals|founders|customers))\b/i, "Who is the audience, and what tone should the writing have?", "Should-ask"],
+};
+const factsFor = t => t === "website" ? FACTS : [TFIRST[t], ...FACTS.slice(1, 6), TLAST[t]];
+function detectType(t) {
+  const w = /\b(web ?sites?|landing page|web ?app)/i.test(t);
+  if (!w && /\b(mobile|android|ios|iphone)\b|\bapp\b/i.test(t)) return "app";
+  if (/\b(articles?|blog posts?|copywriting|content writing|website copy|ebook|newsletter)\b/i.test(t)) return "writing";
+  if (!w && /\b(logo|brand identity|branding)\b/i.test(t)) return "logo";
+  return "website";
+}
+const NEG = /\b(no|not|without|never|don['’]?t|do not|doesn['’]?t|does not|skip|exclude|excluding|except|instead of)\b[^.;!?\n]{0,30}$/i;
+const VALUE_LABELS = ["Number of pages", "Deadline", "Budget", "Revisions", "Number of concepts", "Length and quantity"];
+const hasValue = q => /\d/.test(q) || new RegExp("\\b(" + NUM + ")\\b", "i").test(q) || /\b(tomorrow|next week|end of|unlimited|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(q);
+function analyze(text, typeSel) {
+  const type = typeSel && typeSel !== "auto" ? typeSel : detectType(text);
+  const find = re => { const m = new RegExp(re.source, re.flags.replace("g", "")).exec(text); return m ? { s: m.index, e: m.index + m[0].length, q: m[0] } : null; };
+  const confirmed = [], unclear = [], missing = [], rejected = []; let n = 0;
+  // Evidence check: returns null when the finding is backed by the client's own words, else why it was rejected.
+  const audit = i => {
+    if (text.slice(i.s, i.e) !== i.q) return { kind: "mismatch", reason: "The quote is not found at its position in the request." };
+    if (i.status === "Confirmed" && i.cat && NEG.test(text.slice(Math.max(0, i.s - 40), i.s))) return { kind: "negated", reason: "The client ruled this out, so it is not a requirement." };
+    if (i.status === "Confirmed" && !i.cat && VALUE_LABELS.includes(i.label) && !hasValue(i.q)) return { kind: "unsupported", reason: "A specific value is claimed, but the quote contains no number or date." };
+    return null;
+  };
+  const accept = (list, item) => { const bad = audit(item); if (bad) { rejected.push({ id: item.id, label: item.label, q: item.q, status: item.status, ...bad }); return bad; } list.push(item); return null; };
+  FEATURES.forEach(([label, re, cat]) => { const m = find(re); if (m) accept(confirmed, { id: "c" + n++, status: "Confirmed", label, cat, why: cat + " stated directly by the client.", ...m }); });
+  VAGUE.forEach(([label, re, why, ask]) => { const m = find(re); if (m) accept(unclear, { id: "u" + n++, status: "Unclear", label, why, ask, ...m }); });
+  const hasFeat = confirmed.length > 0, got = { Features: hasFeat };
+  let settled = hasFeat ? 1 : 0;
+  if (!confirmed.length) missing.push({ label: "Features and deliverables", ask: "What exactly should be built, and what should it do?", pri: "Must-ask" });
+  const facts = factsFor(type);
+  facts.forEach(([label, re, ask, pri]) => {
+    const m = find(re);
+    got[label] = false;
+    if (!m) { missing.push({ label, ask, pri }); return; }
+    const bad = accept(confirmed, { id: "c" + n++, status: "Confirmed", label, why: "Decision settled in the request.", ...m });
+    if (bad) missing.push({ label, ask, pri, rej: bad.reason });
+    else { got[label] = true; settled++; }
+  });
+  const order = [facts[0][0], "Features", "Content provider", "Deadline", "Budget", "Revisions", "Definition of done", facts[6][0]];
+  const decisions = order.map(k => ({ name: k, settled: !!got[k] }));
+  const verified = confirmed.length + unclear.length;
+  const auditInfo = { verified, checked: verified + rejected.length, rejected, unsupported: rejected.filter(x => x.kind === "unsupported"), absent: missing.filter(m => !m.rej).length };
+  return { text, confirmed, unclear, missing, settled, total: 8, decisions, type, auto: !typeSel || typeSel === "auto", slots: [facts[0][0], facts[6][0]], audit: auditInfo };
+}
+function Highlighted({ text, item }) {
+  if (!item) return h("div", { className: "orig" }, text);
+  return h("div", { className: "orig" }, text.slice(0, item.s),
+    h("mark", { className: "ok", style: item.status === "Unclear" ? { borderBottom: "2px dashed var(--warn)" } : null, "aria-label": item.status + " phrase" }, text.slice(item.s, item.e)), text.slice(item.e));
+}
+function TrustAudit({ r }) {
+  const a = r.audit; if (!a) return null;
+  const clean = a.rejected.length === 0, pct = a.checked ? Math.round(a.verified / a.checked * 100) : 100;
+  const row = (ok, title, body, extra) => h("li", null, h("span", { className: ok ? "t-ok" : "t-un", style: { fontWeight: 800 } }, ok ? "✓" : "!"), h("div", null, h("b", null, title), h("span", { className: "why", style: { display: "block", color: "var(--mute)", fontSize: 14 } }, body), extra || null));
+  const list = items => h("ul", { style: { margin: "6px 0 0", paddingLeft: 18, fontSize: 14 } }, items.map(x => h("li", { key: x.id, style: { border: 0, padding: "2px 0", display: "list-item" } }, h("b", null, x.label), " “" + x.q + "” – " + x.reason)));
+  return h("section", { className: "meter", style: { borderTopColor: clean ? "var(--ok)" : "var(--warn)" } },
+    h("h2", null, "Evidence & Trust Audit"),
+    h("p", { className: "sub", style: { marginTop: 2 } }, "BriefReady shows the proof behind its answer, not only the answer."),
+    h("p", { className: "big", style: { color: clean ? "var(--ok)" : "var(--warn)" } }, a.verified + "/" + a.checked, h("span", null, "  findings verified against the exact text")),
+    h("div", { className: "bar", role: "progressbar", "aria-label": "Findings verified", "aria-valuenow": a.verified, "aria-valuemin": 0, "aria-valuemax": a.checked }, h("i", { style: { width: pct + "%", background: clean ? "var(--ok)" : "var(--warn)" } })),
+    h("p", { style: { marginTop: 10 } }, h("span", { className: "pill " + (clean ? "good" : "amber") }, clean ? "Every finding is backed by the client’s words" : a.rejected.length + " finding" + (a.rejected.length > 1 ? "s" : "") + " rejected, see below")),
+    h("ul", { className: "aud" },
+      row(true, "Exact quotes verified: " + a.verified + " of " + a.checked, "Each Confirmed and Unclear finding was matched, character for character, at its position in the request. Click a finding to see its quote highlighted."),
+      row(a.unsupported.length === 0, "Unsupported details: " + (a.unsupported.length ? a.unsupported.length + " found" : "none found"), a.unsupported.length ? "These claimed a number, date or amount that the client never wrote." : "Every budget, date, count or quantity claimed comes with a number or date in the quote.", a.unsupported.length ? list(a.unsupported) : null),
+      row(clean, "Rejected findings: " + a.rejected.length, a.rejected.length ? "Removed from the results and not counted as settled." : "Nothing had to be removed. Features the client ruled out (such as “no blog”) would be rejected here.", a.rejected.length ? list(a.rejected) : null),
+      row(true, "Absence checks: " + a.absent + " missing", "Items marked Missing were searched for in the full request and no mention was found.")),
+    h("p", { className: "note", style: { marginTop: 12 } }, "This audit checks that every finding can be traced to the client’s own words. It does not judge whether the request itself is good."));
+}
+function Findings({ r, sel, setSel }) {
+  const pick = i => setSel(sel && sel.id === i.id ? null : i);
+  const quoteItem = (i, cls) => h("button", { key: i.id, className: "item" + (sel && sel.id === i.id ? " on" : ""), "aria-pressed": !!(sel && sel.id === i.id), onClick: () => pick(i) },
+    h("b", { className: cls }, i.label), h("span", { className: "q" }, "“" + i.q + "”"), h("span", { className: "why" }, i.why), i.ask ? h("span", { className: "why" }, "Ask: " + i.ask) : null,
+    h("span", { className: "ver" }, "✓ Verified in the request, characters " + (i.s + 1) + "–" + i.e));
+  return h("div", null,
+    h("section", { className: "grp" }, h("h3", { className: "t-ok" }, "Confirmed (" + r.confirmed.length + ")"), h("p", { className: "why", style: { color: "var(--mute)", fontSize: 14 } }, "Clearly stated. Click one to see its quote in the request."),
+      r.confirmed.length ? h("div", { className: "fg2" }, r.confirmed.map(i => quoteItem(i, "t-ok"))) : h("p", { className: "sub" }, "Nothing is clearly confirmed yet.")),
+    h("section", { className: "grp" }, h("h3", { className: "t-un" }, "Unclear (" + r.unclear.length + ")"), h("p", { style: { color: "var(--mute)", fontSize: 14 } }, "Mentioned, but the meaning is not clear."),
+      r.unclear.length ? h("div", { className: "fg2" }, r.unclear.map(i => quoteItem(i, "t-un"))) : h("p", { className: "sub" }, "No vague words found.")),
+    h("section", { className: "grp" }, h("h3", { className: "t-mi" }, "Missing (" + r.missing.length + ")"), h("p", { style: { color: "var(--mute)", fontSize: 14 } }, "Never mentioned in the request."),
+      r.missing.length ? h("div", { className: "fg2" }, r.missing.map(i => h("div", { className: "miss", key: i.label }, h("b", { className: "t-mi" }, i.label), h("span", null, "Ask: " + i.ask), h("span", { className: "ver", style: { color: i.rej ? "var(--warn)" : "var(--mute)" } }, i.rej ? "A mention was found but rejected: " + i.rej : "No mention found in the request text.")))) : h("p", { className: "sub" }, "All key decisions are settled.")));
+}
+const NAV = [
+  ["dashboard", "Dashboard"],
+  ["analysis", "New Analysis"],
+  ["results", "Analysis Results"],
+  ["brief", "Project Brief"],
+  ["questions", "Client Questions"],
+  ["replies", "Client Replies"],
+];
+
+function Dashboard({ go, useSample, projects = [], openProject, deleteProject, saveStatus = "" }) {
+  return h("div", null,
+    h("div", { className: "hero" },
+      h("div", null,
+        h("h1", null, "Welcome to BriefReady"),
+        h("p", { className: "sub" }, "Paste a client’s request and see what they actually said, what is vague, and what is missing. You get an editable brief and a list of questions to send back."),
+        h("p", { style: { marginTop: 22 } }, h("button", { className: "btn", onClick: () => go("analysis") }, "Create new brief"))),
+      h("div", { className: "demo", "aria-label": "Example of a reviewed request" },
+        h("p", { className: "req" }, "“Build a ", h("mark", { className: "un" }, "modern"), " ", h("mark", { className: "ok" }, "website"), " ", h("mark", { className: "un" }, "quickly"), ".”"),
+        h("div", { className: "row" }, h("span", { className: "tag t-ok" }, "Confirmed"), "a website"),
+        h("div", { className: "row" }, h("span", { className: "tag t-un" }, "Unclear"), "“modern”, “quickly”"),
+        h("div", { className: "row" }, h("span", { className: "tag t-mi" }, "Missing"), "pages, content owner, deadline date"))),
+    h("h2", null, "Quick actions"),
+    h("div", { className: "cards" },
+      h("button", { className: "card", onClick: () => go("analysis") }, h("h3", null, "Analyze new request"), h("p", null, "Paste a client message and start a review.")),
+      h("button", { className: "card", onClick: useSample }, h("h3", null, "Try sample request"), h("p", null, "Load an example so you can see the flow.")),
+      h("button", { className: "card", onClick: () => document.getElementById("how").scrollIntoView({ behavior: "smooth" }) }, h("h3", null, "How it works"), h("p", null, "See the five steps from request to updated brief."))),
+    h("section", { style:{margin:"24px 0"} }, h("h2", null, "Your saved briefs"), projects.length ? h("div", { className:"cards" }, projects.map(p => h("div", { className:"card", key:p.id }, h("h3", null, p.title), h("p", null, "Updated " + new Date(p.updatedAt || p.createdAt).toLocaleString()), h("div", { style:{display:"flex",gap:8,flexWrap:"wrap"} }, h("button", { className:"btn", onClick:()=>openProject(p) }, "Open brief"), h("button", { className:"btn ghost", onClick:()=>deleteProject(p.id) }, "Delete"))))) : h("p", { className:"sub" }, "No saved briefs yet. Analyze a client request to save your first project.")),
+    h("h2", { id: "how" }, "Workflow"),
+    h("ol", { className: "flow", "aria-label": "Workflow" },
+      ["Paste request", "Analyze", "Generate brief", "Ask client", "Resolve replies"].map(s => h("li", { key: s }, s))),
+    h("p", { className: "note" }, "Your analyzed briefs are saved to your BriefReady account and can be reopened later."));
+}
+
+function Analysis({ text, setText, run, result, sel, setSel, clear, ptype, setPtype }) {
+  return h("div", null,
+    h("h1", null, "New brief analysis"),
+    h("p", { className: "sub" }, "Paste one project request exactly as the client wrote it. Click any finding to see its exact phrase in the original text."),
+    h("div", { className: "two", style: { gridTemplateColumns: "1fr" } },
+      h("div", { className: "panel" },
+        h("h2", null, "Original request"),
+        h("textarea", { id: "req", "aria-label": "Client request", maxLength: 5000, value: text, onChange: e => setText(e.target.value), placeholder: "Paste the WhatsApp message, email or LinkedIn request here" }),
+        h("div", { className: "meta" }, h("span", null, text.length + " / 5000 characters")),
+        h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 } },
+          h("button", { className: "btn", disabled: !text.trim(), onClick: run }, "Analyze request"),
+          h("select", { "aria-label": "Project type template", value: ptype, onChange: e => setPtype(e.target.value) },
+            h("option", { value: "auto" }, "Type: auto-detect"), Object.keys(TYPES).map(k => h("option", { key: k, value: k }, "Type: " + TYPES[k]))),
+          h("select", { "aria-label": "Load a sample request", value: "", onChange: e => { if (e.target.value !== "") setText(SAMPLES[+e.target.value].text); } },
+            h("option", { value: "" }, "Sample requests"), SAMPLES.map((x, i) => h("option", { key: i, value: i }, x.name))),
+          h("button", { className: "btn ghost", disabled: !text && !result, onClick: clear }, "Clear")),
+        result ? h("div", null, h("h3", { style: { marginTop: 24 } }, "Analyzed text"), h(Highlighted, { text: result.text, item: sel })) : null),
+      h("div", { className: "panel" },
+        h("h2", null, "Analysis"),
+        result ? h("div", null, h(Meter, { r: result }), h(TrustAudit, { r: result }), h(Findings, { r: result, sel, setSel }))
+          : h("div", null, h("div", { className: "empty" }, h("h3", null, "No analysis yet"), h("p", null, "Paste a request and select Analyze request. Confirmed, Unclear and Missing items appear here.")), h(Meter, { r: EXAMPLE, example: true })))));
+}
+
+function Empty({ title, body, go, label }) {
+  return h("div", null, h("h1", null, title),
+    h("div", { className: "empty" }, h("h3", null, "Nothing to show yet"), h("p", null, body),
+      h("button", { className: "btn", onClick: () => go("analysis") }, label || "Go to New Analysis")));
+}
+
+const DEC = [["Pages", "Number of pages"], ["Features", "Features"], ["Content provider", "Content provider"], ["Deadline", "Deadline"], ["Budget", "Budget"], ["Revisions", "Revisions"], ["Definition of done", "Definition of done"], ["Hosting and domain", "Hosting and domain"]];
+const EXAMPLE = { settled: 4, total: 8, decisions: DEC.map(([n], i) => ({ name: n, settled: [0, 1, 3, 4].includes(i) })) };
+function Meter({ r, example }) {
+  const pct = Math.round(r.settled / r.total * 100);
+  return h("section", { className: "meter", style: { marginTop: example ? 20 : 0 } },
+    h("h2", null, "Project readiness"),
+    r.type ? h("p", { className: "sub", style: { marginTop: 2 } }, "Checklist template: " + TYPES[r.type] + (r.auto ? " (detected from the request)" : " (selected by you)")) : null,
+    h("p", { className: "big" }, r.settled + "/" + r.total, h("span", null, "  " + pct + "% settled")),
+    h("div", { className: "bar", role: "progressbar", "aria-label": "Key decisions settled", "aria-valuenow": r.settled, "aria-valuemin": 0, "aria-valuemax": r.total }, h("i", { style: { width: pct + "%" } })),
+    h("ul", { className: "dec" }, r.decisions.map(d => h("li", { key: d.name }, h("span", { className: d.settled ? "t-ok" : "t-mi" }, d.settled ? "Settled" : "Not settled"), d.name))),
+    h("p", { className: "note", style: { marginTop: 12 } }, example ? "Illustrative example. The actual score is calculated from your request." : "A decision counts as settled only when the client clearly states it in this request."));
+}
+function VagueTerms({ r }) {
+  return h("section", { className: "grp", style: { marginTop: 24 } },
+    h("h2", null, "Vague terms (" + r.unclear.length + ")"),
+    h("p", { className: "sub", style: { marginBottom: 12 } }, "Words that sound clear but can mean different things. Each one comes with a question for the client."),
+    r.unclear.length ? h("div", { className: "vgrid" }, r.unclear.map(i => h("div", { className: "item", key: i.id },
+      h("span", { className: "q" }, "“" + i.q + "”"), h("span", { className: "why" }, i.why), h("b", { className: "t-un", style: { marginTop: 6 } }, "Ask: " + i.ask))))
+      : h("p", { className: "sub" }, "No vague words found in this request."),
+    h("details", { style: { marginTop: 14 } }, h("summary", { style: { cursor: "pointer", fontWeight: 600 } }, "Words BriefReady checks for"),
+      h("p", { className: "sub" }, VAGUE.map(v => v[0]).join(", "))));
+}
+function Results({ result: r, sel, setSel, go }) {
+  if (!r) return h(Empty, { title: "Analysis results", body: "Analyze a request first. Confirmed, Unclear and Missing items will appear here.", go });
+  return h("div", null, h("h1", null, "Analysis results"),
+    h(Meter, { r }),
+    h(TrustAudit, { r }),
+    h(VagueTerms, { r }),
+    h("div", { className: "panel", style: { marginTop: 18 } }, h("h2", null, "Original request"), h(Highlighted, { text: r.text, item: sel })),
+    h("div", { className: "panel", style: { marginTop: 24 } }, h(Findings, { r, sel, setSel })));
+}
+
+const TBC = "To be confirmed";
+const SECTIONS = [["overview", "Project overview"], ["deliverables", "Project deliverables"], ["features", "Features"], ["constraints", "Constraints"], ["timeline", "Timeline"], ["budget", "Budget"], ["resp", "Responsibilities"], ["done", "Definition of done"]];
+function buildBrief(r) {
+  const pick = f => r.confirmed.filter(f).map(i => "- " + i.label + " (client wrote: “" + i.q + "”)").join("\n") || TBC;
+  const by = ls => pick(i => ls.includes(i.label));
+  return {
+    overview: "Client request, in the client’s own words:\n“" + r.text.trim() + "”",
+    deliverables: pick(i => i.cat === "Deliverable"),
+    features: pick(i => i.cat === "Feature"),
+    constraints: by([...r.slots, "Revisions"]),
+    timeline: by(["Deadline"]), budget: by(["Budget"]), resp: by(["Content provider"]), done: by(["Definition of done"]),
+  };
+}
+function briefText(b, md) {
+  return (md ? "# Project brief\n\n" : "PROJECT BRIEF\n\n") + SECTIONS.map(([k, t]) => (md ? "## " + t : t.toUpperCase()) + "\n" + b[k].trim()).join("\n\n") + "\n";
+}
+function buildChecklist(r) {
+  return r.confirmed.filter(i => i.cat === "Deliverable" || i.cat === "Feature").map(i => ({ id: i.id, text: i.label, quote: i.q, done: false }));
+}
+function checklistText(cl, md) {
+  const lines = cl.length ? cl.map(i => (md ? "- [" : "[") + (i.done ? "x" : " ") + "] " + i.text).join("\n") : TBC;
+  return "\n" + (md ? "## Deliverables checklist" : "DELIVERABLES CHECKLIST") + "\n" + lines + "\n";
+}
+const fullText = (b, md, cl) => briefText(b, md) + checklistText(cl, md);
+function Checklist({ cl, setCl }) {
+  const done = cl.filter(i => i.done).length, pct = cl.length ? Math.round(done / cl.length * 100) : 0;
+  const upd = (id, p) => setCl(cl.map(i => i.id === id ? { ...i, ...p } : i));
+  return h("section", { className: "meter", style: { marginTop: 28 } },
+    h("h2", null, "Deliverables checklist"),
+    h("p", { className: "sub" }, "Only deliverables and features the client confirmed. Tick items as you finish them, or rename an item."),
+    cl.length ? h("div", null,
+      h("p", { className: "big" }, done + "/" + cl.length, h("span", null, "  " + pct + "% completed")),
+      h("div", { className: "bar", role: "progressbar", "aria-label": "Checklist progress", "aria-valuenow": done, "aria-valuemin": 0, "aria-valuemax": cl.length }, h("i", { style: { width: pct + "%" } })),
+      h("ul", { className: "cl" }, cl.map(i => h("li", { key: i.id },
+        h("input", { type: "checkbox", checked: i.done, "aria-label": "Mark completed: " + i.text, onChange: e => upd(i.id, { done: e.target.checked }) }),
+        h("input", { type: "text", className: i.done ? "done" : "", value: i.text, "aria-label": "Checklist item", onChange: e => upd(i.id, { text: e.target.value }) }),
+        h("small", null, "Client wrote: “" + i.quote + "”")))),
+      done ? h("p", { style: { marginTop: 10 } }, h("button", { className: "link", onClick: () => setCl(cl.map(i => ({ ...i, done: false }))) }, "Uncheck all")) : null)
+      : h("p", { className: "sub", style: { marginTop: 12 } }, "No deliverables or features were confirmed, so there is nothing to check off yet."),
+    h("p", { className: "note" }, "The checklist is included when you copy or download the brief."));
+}
+function BriefView({ brief, setBrief, result, cl, setCl, go, rep }) {
+  const [msg, setMsg] = useState("");
+  if (!brief) return h(Empty, { title: "Project brief", body: "Analyze a request first. The brief is built only from confirmed details.", go });
+  const gen = buildBrief2(result, rep || EMPTY_REP);
+  const copy = async () => {
+    const t = fullText(brief, false, cl);
+    try { await navigator.clipboard.writeText(t); setMsg("Full brief copied."); }
+    catch (e) {
+      let ok = false;
+      try { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand("copy"); a.remove(); } catch (_) {}
+      setMsg(ok ? "Full brief copied." : "Copy was blocked. Select the text in each section and copy it manually.");
+    }
+  };
+  const save = md => {
+    try {
+      const data = fullText(brief, md, cl);
+      const blob = new Blob([data], { type: md ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = md ? "project-brief.md" : "project-brief.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setMsg("Brief download started.");
+    } catch (e) { setMsg("Download failed. Please try Copy full brief instead."); }
+  };
+  return h("div", null, h("h1", null, "Project brief"),
+    h("p", { className: "sub" }, "Built only from details the client confirmed. Anything not stated reads “To be confirmed”. Edit any section directly."),
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", margin: "18px 0 6px" } },
+      h("button", { className: "btn", onClick: copy }, "Copy full brief"),
+      h("button", { className: "btn ghost", onClick: () => save(false) }, "Download TXT"),
+      h("button", { className: "btn ghost", onClick: () => save(true) }, "Download Markdown"),
+      h("button", { className: "btn ghost", onClick: () => { setBrief(gen); setMsg("All sections reset to the analysis."); } }, "Reset all sections")),
+    h("p", { role: "status", style: { minHeight: 24, color: "var(--mute)", fontSize: 14 } }, msg),
+    SECTIONS.map(([k, t]) => {
+      const v = brief[k], open = v.trim() === TBC, edited = v !== gen[k];
+      return h("section", { className: "bsec", key: k },
+        h("div", { className: "bhead" }, h("label", { htmlFor: "b-" + k }, h("h3", null, t)),
+          h("span", null, open ? h("span", { className: "tag t-mi" }, "Needs client answer") : null,
+            edited ? h("button", { className: "link", onClick: () => setBrief({ ...brief, [k]: gen[k] }) }, "Reset this section") : null)),
+        h("textarea", { id: "b-" + k, value: v, rows: Math.max(3, v.split("\n").length + 1), onChange: e => setBrief({ ...brief, [k]: e.target.value }) }));
+    }),
+    h(Checklist, { cl, setCl }));
+}
+const ORDER = ["Must-ask", "Should-ask", "Nice-to-know"];
+const VPRI = { Modern: "Nice-to-know", Quickly: "Must-ask", ASAP: "Must-ask", Simple: "Should-ask", "User-friendly": "Should-ask", Affordable: "Must-ask", Professional: "Nice-to-know", "Etc.": "Should-ask" };
+const TOPIC = { "Number of pages": "the number of pages", Deadline: "the delivery timeline", Budget: "the budget", "Content provider": "content requirements", Revisions: "revisions", "Definition of done": "what counts as complete", "Hosting and domain": "hosting and domain", "Features and deliverables": "the features you need", Platforms: "the target platforms", "Number of concepts": "the number of logo concepts", "Length and quantity": "length and quantity", "Backend and store accounts": "backend and store accounts", "File formats": "file formats", "Audience and tone": "audience and tone", Modern: "design style", Quickly: "the delivery date", ASAP: "the delivery date", Simple: "the features to include", "User-friendly": "the target users", Affordable: "the budget range", Professional: "design preferences", "Etc.": "the full list of requirements" };
+// Decision Impact Labels: explain which project decision each open question affects.
+const IMPACT = {
+  "Number of pages": ["Scope", "Page count determines how much work is included."],
+  "Features and deliverables": ["Scope", "The feature list defines what is included in the project."],
+  "Platforms": ["Scope", "The target platform changes what needs to be built."],
+  "Number of concepts": ["Scope", "The number of concepts defines the amount of design work."],
+  "Length and quantity": ["Scope", "The quantity and length define the amount of writing work."],
+  "Simple": ["Scope", "The exact features decide what is included."],
+  "Etc.": ["Scope", "A complete list prevents unlisted work from entering the scope."],
+  Budget: ["Budget", "The budget helps set a realistic project size and estimate."],
+  Affordable: ["Budget", "A budget range is needed to match expectations with cost."],
+  Deadline: ["Deadline", "The target date affects scheduling and delivery planning."],
+  Quickly: ["Deadline", "An exact date is needed to plan the schedule."],
+  ASAP: ["Deadline", "An exact date is needed to plan the schedule."],
+  "Content provider": ["Delivery", "Who supplies content affects the work and handover plan."],
+  Revisions: ["Scope", "Revision rounds define how much rework is included."],
+  "Definition of done": ["Delivery", "Acceptance criteria clarify when the work can be handed over."],
+  "Hosting and domain": ["Delivery", "Hosting ownership affects launch and handover."],
+  "Backend and store accounts": ["Delivery", "Setup responsibilities affect deployment and handover."],
+  "File formats": ["Delivery", "Required formats determine the final files to hand over."],
+  "Audience and tone": ["Scope", "The audience and tone guide what content needs to be created."],
+  Modern: ["Scope", "A design reference helps define the expected visual direction."],
+  Professional: ["Scope", "A design reference helps define the expected visual direction."],
+  "User-friendly": ["Scope", "Knowing the users helps define the right experience."]
+};
+const impactFor = label => IMPACT[label] || ["Delivery", "This answer helps clarify how the work will be completed and handed over."];
+
+function buildQuestions(r) {
+  const gone = l => r.missing.some(m => m.label === l);
+  const qs = r.missing.map(m => ({ pri: m.pri, text: m.ask, topic: TOPIC[m.label] || m.label.toLowerCase(), impact: impactFor(m.label)[0], impactWhy: impactFor(m.label)[1] }));
+  r.unclear.forEach(u => {
+    if ((u.label === "Quickly" || u.label === "ASAP") && gone("Deadline")) return;
+    if (u.label === "Affordable" && gone("Budget")) return;
+    if (u.label === "Simple" && gone("Features and deliverables")) return;
+    qs.push({ pri: VPRI[u.label] || "Should-ask", text: u.ask + (u.label === "Modern" ? " Do you have any reference websites?" : ""), topic: TOPIC[u.label] || u.label.toLowerCase(), impact: impactFor(u.label)[0], impactWhy: impactFor(u.label)[1] });
+  });
+  return ORDER.flatMap(p => qs.filter(q => q.pri === p)).slice(0, 8).map((q, i) => ({ ...q, id: "q" + i }));
+}
+function buildMessage(qs) {
+  if (!qs.length) return "";
+  const pool = qs.filter(q => q.pri !== "Nice-to-know"), t = [...new Set((pool.length ? pool : qs).map(q => q.topic))].slice(0, 5);
+  const topics = t.length > 1 ? t.slice(0, -1).join(", ") + " and " + t[t.length - 1] : t[0];
+  return "Hello! Thank you for sharing your project requirements. Before we begin, I would like to clarify a few details regarding " + topics + " so that we can proceed with a clear understanding of the project.\n\n" + qs.map((q, i) => (i + 1) + ". " + q.text).join("\n") + "\n\nThank you!";
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { try { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch (_) { return false; } }
+}
+function QuestionsView({ qs, setQs, msg, setMsg, result, go }) {
+  const [note, setNote] = useState("");
+  if (!result) return h(Empty, { title: "Client questions", body: "Analyze a request first. Questions are ranked must-ask, should-ask and nice-to-know.", go });
+  const say = ok => setNote(ok ? "Copied." : "Copy was blocked. Select the text and copy it manually.");
+  const names = { "Must-ask": "Must ask", "Should-ask": "Should ask", "Nice-to-know": "Nice to know" };
+  if (!qs.length) return h("div", null, h("h1", null, "Client questions"), h("div", { className: "empty" }, h("h3", null, "Nothing to ask"), h("p", null, "All 8 key decisions are settled and no vague words were found in this request.")));
+  return h("div", null, h("h1", null, "Client questions"),
+    h("p", { className: "sub" }, "Made from what is missing or unclear in the request, with the most important first. Edit any question before you send it."),
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", margin: "18px 0 6px" } },
+      h("button", { className: "btn", onClick: async () => say(await copyText(qs.map((q, i) => (i + 1) + ". " + q.text).join("\n"))) }, "Copy all questions"),
+      h("button", { className: "btn ghost", onClick: () => { setMsg(buildMessage(qs)); setNote("Client message generated below."); setTimeout(() => document.getElementById("client-message")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); } }, "Generate client message"),
+      h("button", { className: "btn ghost", onClick: () => go("replies") }, "Client replied? Resolve it")),
+    h("p", { role: "status", style: { minHeight: 24, color: "var(--mute)", fontSize: 14 } }, note),
+    ORDER.map(p => { const g = qs.filter(q => q.pri === p); if (!g.length) return null;
+      return h("section", { className: "grp", key: p }, h("h3", null, names[p] + " (" + g.length + ")"),
+        h("div", { className: "fg2 qg" }, g.map(q => h("div", { className: "qrow", key: q.id },
+          h("textarea", { rows: 2, "aria-label": names[p] + " question", value: q.text, onChange: e => setQs(qs.map(x => x.id === q.id ? { ...x, text: e.target.value } : x)) }),
+          h("div", { className: "impact-note" }, h("span", { className: "impact-tag" }, "Impact: " + q.impact), h("span", null, q.impactWhy)),
+          h("button", { className: "btn ghost", onClick: async () => say(await copyText(q.text)) }, "Copy"))))); }),
+    h("section", { className: "meter", style: { marginTop: 24 } }, h("h2", null, "Client clarification message"),
+      h("p", { className: "sub", style: { marginBottom: 8 } }, "Ready to send. Edit it freely, or regenerate it after you change the questions."),
+      h("textarea", { id: "client-message", rows: 12, "aria-label": "Client clarification message", value: msg, onChange: e => setMsg(e.target.value) }),
+      h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+        h("button", { className: "btn", onClick: async () => say(await copyText(msg)) }, "Copy message"),
+        h("button", { className: "btn ghost", onClick: () => { setMsg(buildMessage(qs)); setNote("Client message regenerated below."); setTimeout(() => document.getElementById("client-message")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); } }, "Regenerate from questions"))));
+}
+// ---------- Client Reply Resolver ----------
+const MON2 = "(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)";
+const EX = {
+  "Number of pages": [/\b(one|1)[- ]page\b/i],
+  Deadline: [new RegExp("\\b\\d{1,2}(st|nd|rd|th)?\\s+" + MON2 + "\\b|\\b" + MON2 + "\\s+\\d{1,2}\\b|\\b(\\d+|" + NUM + ")\\s+(days?|weeks?|months?)\\b", "i")],
+  Budget: [/\b\d[\d,.]*\s?(k|lakhs?|thousand)\b/i, /\b\d{2,3}(,\d{3})+\b/],
+  "Content provider": [/\b(you|your team)\s+(can|will|should)?\s*(write|create|prepare|handle|take care of)\b[^.\n]*\b(content|text|copy|images?|photos?)\b/i, /\b(content|text|copy|images?|photos?)\b[^.\n]*\b(ready|from my side|from our side|with me)\b/i],
+  Revisions: [/\b(\d+|one|two|three|four|five)\s+(rounds?|iterations?)\b/i],
+  "Definition of done": [/\b(approve|approval|approved|signs? off)\b/i],
+  "Number of concepts": [new RegExp("\\b(" + NUM + ")\\s+(logo\\s+)?(concepts?|options?|designs?|drafts?)\\b", "i")],
+  "Length and quantity": [new RegExp("\\b(" + NUM + ")\\s+(words?|articles?|blog posts?|posts?)\\b", "i")],
+};
+EX["Hosting and domain"] = [/\b(hosting|domain)\b[^.\n]{0,40}\b(you|your|me|my|i|we|our|handle|arrange|already)\b[^.\n]*|\b(netlify|vercel|godaddy|namecheap)\b/i];
+const STYLE = [/https?:\/\/\S+|\bwww\.\S+/i, /\b(similar to|inspired by|references?|looks? like|style of)\b[^.\n]{3,60}/i, /\b(dark|colou?rful|bold|elegant|playful|luxur(y|ious)|vibrant|pastel|rounded|flat|retro|blue|green|red|black|orange|navy|gold)\b[^.\n]{0,30}/i];
+const AUD = /\b(target (users?|audience)|(users?|customers?|members?|visitors?|patients?|students?) (are|will be|is)|for (students|kids|parents|seniors|beginners|professionals|members|customers)|aged? \d+)\b[^.\n]{0,60}/i;
+const SEC = { Deadline: "timeline", Budget: "budget", "Content provider": "resp", "Definition of done": "done" };
+const UT = { Modern: ["Design style", "constraints"], Professional: ["Design preference", "constraints"], Quickly: ["Deadline", "timeline"], ASAP: ["Deadline", "timeline"], Affordable: ["Budget", "budget"], Simple: ["Features to include", "features"], "User-friendly": ["Target users", "constraints"], "Etc.": ["Full requirement list", "features"] };
+const MEN = { Deadline: /\b(deadline|date|timeline|delivery|days?|weeks?)\b/i, Budget: /\b(budget|price|cost|pay|rate)\b/i, "Number of pages": /\bpages?\b/i, "Content provider": /\b(content|text|copy|images?|photos?)\b/i, Revisions: /\b(revisions?|changes|edits)\b/i, "Definition of done": /\b(approv\w*|final|done|complete\w*)\b/i, "Hosting and domain": /\b(hosting|domain)\b/i, Platforms: /\b(android|ios|iphone|platforms?)\b/i };
+// follow-up wording: [when the client touched the topic but gave no value, when nothing was said]
+const FU = {
+  Deadline: ["You mentioned timing, but I still need an actual date. Which day should the work be delivered by?", "Even a rough date helps. Is there a launch or event the work must be ready for?"],
+  Budget: ["You mentioned the budget, but I need a number. What is the maximum amount you can spend, even roughly?", "Could you share a rough budget range so I can plan the scope to fit it?"],
+  "Number of pages": ["You mentioned pages, but not how many. Can you give a number, for example 5 or 8?", "Roughly how many pages do you expect, for example Home, About, Menu and Contact?"],
+  "Content provider": ["You mentioned content, but not who prepares it. Will you send the text and images, or should I create them?", "Who will provide the text, images and logo?"],
+  Revisions: ["You mentioned changes, but not how many rounds. Shall we include 2 rounds of revisions?", "How many rounds of changes should be included?"],
+  "Definition of done": ["You mentioned approval, but not who gives it. Who signs off, and what should they check?", "Who gives the final approval, and how will we both know the work is finished?"],
+  "Hosting and domain": ["You mentioned hosting, but not who arranges it. Will you buy the domain and hosting, or should I?", "Who will arrange hosting and the domain name?"],
+  "Features and deliverables": [null, "What exactly should be built, and what should it do?"],
+};
+const UF = { Modern: "Please send a link or screenshot of one website or app whose look you like.", Professional: "Please send a link or screenshot of one website or app whose look you like.", Simple: "Please list the exact features and pages you want included.", "User-friendly": "Who will use it, for example customers, staff or both?", "Etc.": "Please list every item you expect, so nothing is left out." };
+const EMPTY_REP = { rounds: [], done: {}, added: {}, out: {} };
+const SAMPLE_REPLY = "Budget is ₹50,000 and I need it by 20 March. It should have 6 pages and a gallery, but no payments. I will send all text and images. Two rounds of revisions please. I like the style of Zomato.";
+const settledOf = (r, rep) => r.decisions.filter(d => d.settled || rep.done["Missing|" + d.name] || (d.name === "Features" && rep.done["Missing|Features and deliverables"])).length;
+function resolveReply(r, text, prior) {
+  const find = re => { const m = new RegExp(re.source, re.flags.replace("g", "")).exec(text); return m ? { s: m.index, e: m.index + m[0].length, q: m[0] } : null; };
+  const facts = factsFor(r.type);
+  const fact = L => { const f = facts.find(x => x[0] === L); for (const re of (L === "Hosting and domain" ? EX[L] : [f && f[1], ...(EX[L] || [])])) { if (!re) continue; const m = find(re); if (m && (!VALUE_LABELS.includes(L) || hasValue(m.q))) return m; } return null; };
+  const feats = FEATURES.map(([label, re, cat]) => { const m = find(re); return m && { label, cat, ...m }; }).filter(Boolean);
+  const isNeg = f => NEG.test(text.slice(Math.max(0, f.s - 40), f.s));
+  const neg = feats.filter(isNeg), pos = feats.filter(f => !isNeg(f));
+  const list = pos.map(f => f.label).join(", ");
+  const items = [...r.missing.map(m => ({ kind: "Missing", label: m.label, ask: m.ask, pri: m.pri })), ...r.unclear.map(u => ({ kind: "Unclear", label: u.label, ask: u.ask, pri: VPRI[u.label] || "Should-ask" }))].filter(it => !prior.done[it.kind + "|" + it.label]);
+  const solve = it => {
+    const L = it.label;
+    if (it.kind === "Missing") return L === "Features and deliverables" ? (pos[0] && { ...pos[0], ans: list }) : fact(L);
+    if (L === "Modern" || L === "Professional") { for (const re of STYLE) { const m = find(re); if (m) return m; } return null; }
+    if (L === "Quickly" || L === "ASAP") return fact("Deadline");
+    if (L === "Affordable") return fact("Budget");
+    if (L === "User-friendly") return find(AUD);
+    if (L === "Simple") return fact("Number of pages") || (pos.length > 1 ? { ...pos[0], ans: list } : null);
+    if (L === "Etc.") return pos.length > 1 ? { ...pos[0], ans: list } : null;
+    return null;
+  };
+  const resolved = [];
+  let open = [];
+  items.forEach(it => {
+    const m = solve(it);
+    if (m) { const mt = it.kind === "Unclear" ? UT[it.label] : [it.label, it.label === "Features and deliverables" ? "features" : (SEC[it.label] || "constraints")]; resolved.push({ key: it.kind + "|" + it.label, kind: it.kind, label: it.label, title: mt[0], sec: mt[1], q: m.q, s: m.s, e: m.e, ans: m.ans || m.q }); return; }
+    const part = !!(MEN[it.label] && MEN[it.label].test(text)), f = FU[it.label];
+    open.push({ ...it, status: part ? "Partly answered" : "No answer yet", fu: (f && f[part ? 0 : 1]) || UF[it.label] || it.ask });
+  });
+  const gone = l => open.some(o => o.kind === "Missing" && o.label === l);
+  open = open.filter(o => !((o.label === "Quickly" || o.label === "ASAP") && gone("Deadline")) && !(o.label === "Affordable" && gone("Budget")) && !(o.label === "Simple" && gone("Features and deliverables")));
+  const known = new Set(r.unclear.map(u => u.label));
+  VAGUE.forEach(([label, re, why, ask]) => { if (known.has(label) || label === "Professional") return; const m = find(re); if (m) open.push({ kind: "New", label, status: "New vague word", pri: VPRI[label] || "Should-ask", fu: "In your reply you wrote “" + m.q + "”. " + ask }); });
+  const inConf = l => r.confirmed.some(c => c.label === l), pick = f => ({ label: f.label, cat: f.cat, q: f.q, s: f.s, e: f.e });
+  return { resolved, open, added: pos.filter(f => (!inConf(f.label) || prior.out[f.label]) && !prior.added[f.label]).map(pick), out: neg.filter(f => !prior.out[f.label]).map(pick) };
+}
+function mergeRep(r, rep, out, text) {
+  const done = { ...rep.done }; out.resolved.forEach(d => { done[d.key] = d; });
+  const added = { ...rep.added }, om = { ...rep.out };
+  out.added.forEach(a => { delete om[a.label]; if (!r.confirmed.some(c => c.label === a.label)) added[a.label] = a; });
+  out.out.forEach(a => { om[a.label] = a; delete added[a.label]; });
+  const n = { rounds: rep.rounds, done, added, out: om };
+  return { ...n, rounds: [...rep.rounds, { text, ...out, before: settledOf(r, rep), after: settledOf(r, n) }] };
+}
+function buildBrief2(r, rep) {
+  const outL = new Set(Object.keys(rep.out));
+  const b = buildBrief({ ...r, confirmed: r.confirmed.filter(i => !outL.has(i.label)) });
+  const add = (k, line) => { if (b[k].includes(line)) return; b[k] = (b[k].trim() === TBC ? "" : b[k] + "\n") + line; };
+  Object.values(rep.done).forEach(d => add(d.sec, "- " + d.title + (d.ans !== d.q ? ": " + d.ans : "") + " (client reply: “" + d.q + "”)"));
+  Object.values(rep.added).forEach(a => add(a.cat === "Deliverable" ? "deliverables" : "features", "- " + a.label + " (client reply: “" + a.q + "”)"));
+  if (outL.size) add("constraints", "- Out of scope: " + [...outL].join(", ") + " (client reply)");
+  rep.rounds.forEach((rd, i) => { b.overview += "\n\nClient reply, round " + (i + 1) + ":\n“" + rd.text.trim() + "”"; });
+  return b;
+}
+function buildFollowUp(fqs, res) {
+  if (!fqs.length) return "";
+  const done = [...new Set(res.map(d => d.title.toLowerCase()))].slice(0, 4);
+  return "Hello! Thank you for your reply." + (done.length ? " That clears up " + done.join(", ") + "." : "") + " I just need a few more details before we begin:\n\n" + fqs.map((q, i) => (i + 1) + ". " + q.text).join("\n") + "\n\nThank you!";
+}
+function RepliesView({ result, rep, text, setText, resolve, fqs, setFqs, fmsg, setFmsg, go }) {
+  const [note, setNote] = useState("");
+  if (!result) return h(Empty, { title: "Client replies", body: "Analyze a request first. Then paste the client’s answers here to resolve the open points.", go });
+  const say = ok => setNote(ok ? "Copied." : "Copy was blocked. Select the text and copy it manually."), L = rep.rounds[rep.rounds.length - 1];
+  const T = result.total, nm = { "Must-ask": "Must ask", "Should-ask": "Should ask", "Nice-to-know": "Nice to know" };
+  const grp = (title, cls, n, body) => h("section", { className: "grp" }, h("h3", { className: cls }, title + " (" + n + ")"), body);
+  const scope = (a, mark) => h("div", { className: "item", key: a.label }, h("b", { className: mark }, a.label), h("span", { className: "q" }, "“" + a.q + "”"), h("span", { className: "ver" }, "✓ Verified in the client’s reply, characters " + (a.s + 1) + "–" + a.e));
+  return h("div", null, h("h1", null, "Client replies"),
+    h("p", { className: "sub" }, "Paste the client’s answers. BriefReady re-checks every Missing and Unclear point, marks what was answered, asks again only about what is still open, and updates the brief."),
+    h("textarea", { id: "rep", "aria-label": "Client reply", maxLength: 5000, value: text, onChange: e => setText(e.target.value), placeholder: "Paste the client’s reply from WhatsApp or email", style: { minHeight: 140 } }),
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { className: "btn", disabled: !text.trim(), onClick: resolve }, "Resolve client reply"),
+      h("button", { className: "btn ghost", onClick: () => setText(SAMPLE_REPLY) }, "Load sample reply")),
+    !L ? null : h("div", { style: { marginTop: 26 } },
+      h("section", { className: "meter" }, h("h2", null, "Round " + rep.rounds.length + " result"),
+        h("p", { className: "big" }, L.before + "/" + T + " → " + L.after + "/" + T, h("span", null, "  key decisions settled")),
+        h("div", { className: "bar", role: "progressbar", "aria-label": "Decisions settled", "aria-valuenow": L.after, "aria-valuemin": 0, "aria-valuemax": T }, h("i", { style: { width: Math.round(L.after / T * 100) + "%" } })),
+        h("p", { style: { marginTop: 10 } }, h("span", { className: "pill " + (L.open.length ? "amber" : "good") }, L.open.length ? L.resolved.length + " resolved, " + fqs.length + " still need an answer" : "Everything is resolved")),
+        h("p", { className: "note", style: { marginTop: 12 } }, "The Project brief and Deliverables checklist were updated from this reply. Sections you edited by hand keep your text, and new lines are added at the end. ", h("button", { className: "link", onClick: () => go("brief") }, "Open updated brief"))),
+      grp("Resolved", "t-ok", L.resolved.length, L.resolved.length ? h("div", { className: "fg2" }, L.resolved.map(d => h("div", { className: "item", key: d.key }, h("b", { className: "t-ok" }, d.title), h("span", { className: "q" }, "“" + d.q + "”"), h("span", { className: "why" }, "Earlier marked " + d.kind + (d.ans !== d.q ? ". Answer: " + d.ans : "")), h("span", { className: "ver" }, "✓ Verified in the client’s reply, characters " + (d.s + 1) + "–" + d.e)))) : h("p", { className: "sub" }, "No open point was answered in this reply.")),
+      L.added.length ? grp("New scope added", "t-un", L.added.length, h("div", null, h("p", { className: "warn", style: { background: "#fffbeb", borderColor: "#fde68a", color: "#92400e" } }, "The client asked for something that was not in the first request. Check whether it changes your price or timeline."), h("div", { className: "fg2" }, L.added.map(a => scope(a, "t-un"))))) : null,
+      L.out.length ? grp("Ruled out by client", "t-mi", L.out.length, h("div", { className: "fg2" }, L.out.map(a => scope(a, "t-mi")))) : null,
+      grp("Still open: follow-up questions", "t-un", fqs.length, fqs.length ? h("div", { className: "fg2 qg" }, fqs.map(q => h("div", { className: "qrow", key: q.id },
+        h("b", { className: "t-un" }, q.label + " · " + q.status),
+        h("textarea", { rows: 2, "aria-label": "Follow-up question about " + q.label, value: q.text, onChange: e => setFqs(fqs.map(x => x.id === q.id ? { ...x, text: e.target.value } : x)) }),
+        h("button", { className: "btn ghost", onClick: async () => say(await copyText(q.text)) }, "Copy")))) : h("p", { className: "sub" }, "Nothing is open. Every Missing and Unclear point has an answer.")),
+      fqs.length ? h("section", { className: "meter", style: { marginTop: 8 } }, h("h2", null, "Follow-up message"),
+        h("textarea", { rows: 10, "aria-label": "Follow-up message", value: fmsg, onChange: e => setFmsg(e.target.value) }),
+        h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } }, h("button", { className: "btn", onClick: async () => say(await copyText(fmsg)) }, "Copy message"), h("button", { className: "btn ghost", onClick: () => { setFmsg(buildFollowUp(fqs, L.resolved)); setNote("Message regenerated from the questions."); } }, "Regenerate from questions"))) : null,
+      h("p", { role: "status", style: { minHeight: 24, color: "var(--mute)", fontSize: 14 } }, note)));
+}
+const DEMO_TEXT = "Hi, I run a gym in Dwarka and need an Android app where members can book classes and get push notifications. Please make it modern, simple and user-friendly. Budget is around ₹80,000 and I need it soon. I will send the logo and class timetable.";
+function demoInit() {
+  const r = analyze(DEMO_TEXT, "auto"), q = buildQuestions(r), b = buildBrief(r), c = buildChecklist(r);
+  if (c[0]) c[0].done = true;
+  return { t: DEMO_TEXT, r, b, c, q, m: buildMessage(q) };
+}
+function Workspace({ user, logout }) {
+  const [view, setView] = useState("dashboard");
+  const D = useRef(user.demo ? demoInit() : null).current;
+  const [text, setText] = useState(D ? D.t : "");
+  const [analyzed, setAnalyzed] = useState(!!D);
+  const [result, setResult] = useState(D ? D.r : null);
+  const [sel, setSel] = useState(null);
+  const [brief, setBrief] = useState(D ? D.b : null);
+  const [cl, setCl] = useState(D ? D.c : []);
+  const [qs, setQs] = useState(D ? D.q : []);
+  const [cmsg, setCmsg] = useState(D ? D.m : "");
+  const [ptype, setPtype] = useState("auto");
+  const [rep, setRep] = useState(EMPTY_REP), [rtext, setRtext] = useState(""), [fqs, setFqs] = useState([]), [fmsg, setFmsg] = useState("");
+  const [projectId, setProjectId] = useState(null), [savedProjects, setSavedProjects] = useState([]), [saveStatus, setSaveStatus] = useState("");
+  const first = useRef(true), saving = useRef(false);
+  const refreshProjects = async () => { if (user.demo || !window.BriefReadyAPI) return; try { const d=await window.BriefReadyAPI.listProjects(); setSavedProjects(d.projects || []); } catch(e) { setSaveStatus("Could not load saved projects: " + e.message); } };
+  useEffect(() => { refreshProjects(); }, []);
+  useEffect(() => { if (first.current) { first.current = false; return; } const m = document.getElementById("main"); if (m) m.focus({ preventScroll: true }); }, [view]);
+  const go = v => { setView(v); window.scrollTo(0, 0); };
+  const payload = (r=result,b=brief,c=cl,q=qs,m=cmsg,rt=text,pt=ptype,rp=rep) => ({ title: (rt.trim().split(/\s+/).slice(0,7).join(" ") || "Untitled brief").slice(0,150), sourceText:rt, projectType:pt, analysis:r || {}, brief:b || {}, checklist:c || [], questions:q || [], clientMessage:m || "", replyState:{ ...rp, followUpQuestions:fqs, followUpMessage:fmsg, replyText:rtext } });
+  const persist = async (id, data) => { if(user.demo || !window.BriefReadyAPI) return; try { saving.current=true; const d=id ? await window.BriefReadyAPI.updateProject(id,data) : await window.BriefReadyAPI.createProject(data); const newId=d.project.id; setProjectId(newId); setSaveStatus("Saved to your account"); await refreshProjects(); } catch(e) { setSaveStatus("Save failed: " + e.message); } finally { saving.current=false; } };
+  const deleteProject = async id => { if(!confirm("Delete this saved brief permanently?")) return; try { await window.BriefReadyAPI.deleteProject(id); setSavedProjects(xs=>xs.filter(x=>x.id!==id)); if(projectId===id) clear(); setSaveStatus("Project deleted."); } catch(e) { setSaveStatus("Delete failed: "+e.message); } };
+  const openProject = p => { setProjectId(p.id); setText(p.sourceText); setPtype(p.projectType || "auto"); setResult(p.analysis); setBrief(p.brief); setCl(p.checklist || []); setQs(p.questions || []); setCmsg(p.clientMessage || ""); setRep(p.replyState || EMPTY_REP); setRtext(p.replyState?.replyText || ""); setFqs(p.replyState?.followUpQuestions || []); setFmsg(p.replyState?.followUpMessage || ""); setAnalyzed(true); go("results"); };
+  const resetRep = () => { setRep(EMPTY_REP); setRtext(""); setFqs([]); setFmsg(""); };
+  const resolve = () => {
+    const out = resolveReply(result, rtext, rep), rep1 = mergeRep(result, rep, out, rtext), o = buildBrief2(result, rep), n = buildBrief2(result, rep1);
+    setBrief(b => { const nb = { ...b }; SECTIONS.forEach(([k]) => { if (b[k] === o[k]) nb[k] = n[k]; else { const extra = n[k].split("\n").filter(l => l.trim() && l.trim() !== TBC && !b[k].includes(l)); if (extra.length) nb[k] = b[k].trimEnd() + "\n" + extra.join("\n"); } }); return nb; });
+    const outL = new Set(out.out.map(x => x.label)), lab = id => (result.confirmed.find(i => i.id === id) || {}).label;
+    setCl(c => [...c.filter(i => !outL.has(lab(i.id)) && !outL.has(i.text)), ...out.added.map((a, k) => ({ id: "r" + rep.rounds.length + "_" + k, text: a.label, quote: a.q, done: false }))]);
+    setRep(rep1); const fq = ORDER.flatMap(p => out.open.filter(x => x.pri === p)).slice(0, 8).map((x, i) => ({ id: "f" + i, text: x.fu, status: x.status, label: x.kind === "Unclear" ? UT[x.label][0] : x.label })); setFqs(fq); setFmsg(buildFollowUp(fq, out.resolved)); setRtext("");
+  };
+  const run = async () => {
+    resetRep(); const r = analyze(text, ptype), b=buildBrief(r), c=buildChecklist(r), q=buildQuestions(r), m=buildMessage(q);
+    setResult(r); setBrief(b); setCl(c); setQs(q); setCmsg(m); setAnalyzed(true); setSel(null);
+    if(!user.demo) await persist(null, payload(r,b,c,q,m,text,ptype,EMPTY_REP));
+  };
+  const clear = () => { resetRep(); setText(""); setResult(null); setBrief(null); setCl([]); setQs([]); setCmsg(""); setAnalyzed(false); setSel(null); setProjectId(null); };
+  const useSample = () => { resetRep(); setText(SAMPLE); setResult(null); setBrief(null); setCl([]); setQs([]); setCmsg(""); setAnalyzed(false); setSel(null); go("analysis"); };
+  useEffect(() => { if(!projectId || !result || user.demo || saving.current) return; const timer=setTimeout(()=>persist(projectId,payload()),700); return ()=>clearTimeout(timer); }, [brief,cl,qs,cmsg,rep,fqs,fmsg]);
+  let page;
+  if (view === "dashboard") page = h(Dashboard, { go, useSample, projects:savedProjects, openProject, deleteProject, saveStatus });
+  else if (view === "analysis") page = h(Analysis, { text, setText, run, result, sel, setSel, clear, ptype, setPtype });
+  else if (view === "results") page = h(Results, { result, sel, setSel, go });
+  else if (view === "brief") page = h(BriefView, { brief, setBrief, result, cl, setCl, go, rep });
+  else if (view === "questions") page = h(QuestionsView, { qs, setQs, msg: cmsg, setMsg: setCmsg, result, go });
+  else page = h(RepliesView, { result, rep, text: rtext, setText: setRtext, resolve, fqs, setFqs, fmsg, setFmsg, go });
+  return h("div", { className: "app" },
+    h("a", { className: "skip", href: "#main", onClick: e => { e.preventDefault(); document.getElementById("main").focus(); } }, "Skip to content"),
+    h("nav", { "aria-label": "Sections" }, h("div", { className: "brand" }, "📋 ", h("span", null, "Brief"), "Ready"),
+      NAV.map(([k, l]) => h("button", { key: k, onClick: () => go(k), "aria-current": view === k ? "page" : undefined }, l)),
+      h("div", { className: "ub" }, h("div", { className: "av" }, user.name.charAt(0).toUpperCase()), h("div", null, h("b", null, user.name), h("span", null, user.email))),
+      h("button", { className: "lo", onClick: logout }, "Logout")),
+    h("main", { id: "main", tabIndex: -1 }, h("div", { className:"note", role:"status" }, saveStatus), page));
+}
+const FEATS = [["🔍","Confirmed, unclear, missing","Every line of the client’s request is sorted, so you see what was really said.","#2563eb"],["🧭","Vague-word detector","Catches words like modern, quickly and affordable, with a question for each.","#10b981"],["📊","Readiness score","Eight key decisions tracked: pages, budget, deadline, revisions and more.","#8b5cf6"],["📝","Editable project brief","Built only from confirmed facts. Anything else reads To be confirmed.","#f59e0b"],["✅","Deliverables checklist","Tick off confirmed deliverables and features as you finish them.","#ef4444"],["💬","Client questions","Ranked must-ask questions and a ready-to-send clarification message.","#0ea5e9"],["🔁","Client Reply Resolver","Paste the client’s answers. Answered points are marked resolved, open ones get follow-up questions, and the brief updates itself.","#14b8a6"],["🎯","Decision Impact Labels","Every open question explains whether it affects scope, budget, deadline or delivery — and why the answer matters.","#f97316"]];
+const LSTEPS = [["Paste request","Drop in the client’s message."],["Analyze","See confirmed, unclear and missing items."],["Generate brief","Edit the brief and checklist."],["Ask client","Send the ranked questions."],["Resolve replies","Paste the answers and get an updated brief."]];
+const MEM = {};
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (MEM[k] ?? d); } catch (e) { return MEM[k] ?? d; } },
+  set(k, v) { MEM[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { delete MEM[k]; try { localStorage.removeItem(k); } catch (e) {} } };
+const sha = async s => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return btoa(s); } };
+const Logo = () => h("div", { className: "logo" }, "📋 ", h("span", null, "Brief"), "Ready");
+function Landing({ go }) {
+  const demo = () => go("login");
+  return h("div", null,
+    h("header", { className: "lh dk" }, h("div", { className: "container hdr" }, h(Logo), h("div", { className: "btns" }, h("button", { className: "btn ghost", onClick: () => go("login") }, "Login"), h("button", { className: "btn", onClick: () => go("signup") }, "Sign Up")))),
+    h("section", { className: "lhero dk" }, h("div", { className: "container", style: { width: "100%" } },
+      h("div", { className: "hc" }, h("div", { className: "badge" }, "🛡️ Clear briefs before you quote or start"),
+        h("h1", null, "Client briefs,", h("br"), h("span", null, "clear before you start")),
+        h("p", null, "Paste a client’s request and see what they confirmed, what is vague and what is missing. Get an editable project brief and ranked questions to send back."),
+        h("div", { className: "btns" }, h("button", { className: "btn lg", onClick: () => go("signup") }, "Get Started – It’s Free →"), h("button", { className: "btn ghost lg", onClick: demo }, "Try Demo Login")),
+        h("div", { className: "stats" }, [["8", "Key decisions checked"], ["3", "Finding types"], ["4", "Project templates"], ["0", "Guesses in the brief"]].map(s => h("div", { className: "stat", key: s[1] }, h("b", null, s[0]), h("span", null, s[1]))))),
+      h("div", { className: "hv", "aria-hidden": "true" }, h("div", { className: "mt" }, "Project readiness · 4/8"),
+        h("div", { className: "mc", style: { borderLeftColor: "#059669" } }, h("b", null, "“website”"), h("span", null, "Confirmed · Deliverable")),
+        h("div", { className: "mc", style: { borderLeftColor: "#f59e0b" } }, h("b", null, "“modern”, “quickly”"), h("span", null, "Unclear · Needs a question")),
+        h("div", { className: "mc", style: { borderLeftColor: "#ef4444" } }, h("b", null, "Budget, deadline date"), h("span", null, "Missing · Must ask"))))),
+    h("section", { className: "sec alt" }, h("div", { className: "container" }, h("div", { className: "sect" }, h("h2", null, "Everything you need to scope a project"), h("p", null, "From a messy client message to a clear brief.")),
+      h("div", { className: "fgrid" }, FEATS.map(f => h("div", { className: "fc", key: f[1], style: { borderLeftColor: f[3] } }, h("div", { className: "fi", style: { background: "linear-gradient(135deg," + f[3] + "," + f[3] + "bb)" } }, f[0]), h("h3", null, f[1]), h("p", null, f[2])))))),
+    h("section", { className: "sec" }, h("div", { className: "container" }, h("div", { className: "sect" }, h("h2", null, "How it works")), h("div", { className: "steps" }, LSTEPS.map((s, i) => h("div", { className: "step", key: i }, h("i", null, i + 1), h("h3", null, s[0]), h("p", null, s[1])))))),
+    h("section", { className: "cta" }, h("div", { className: "container" }, h("h2", null, "Stop guessing what the client wants"), h("p", null, "Create a free account and analyze your first request in minutes."), h("button", { className: "btn white lg", onClick: () => go("signup") }, "Create Account"))),
+    h("footer", { className: "foot" }, h("div", { className: "container" }, h(Logo), h("p", null, "BriefReady · Your account and saved briefs are securely stored in the BriefReady database."))));
+}
+function Auth({ mode, setMode, login, back }) {
+  const [f, setF] = useState({ name: "", email: "", pw: "", org: "" }), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const s = k => e => setF({ ...f, [k]: e.target.value });
+  const demoLogin = () => login({ name: "Demo User", email: "demo@briefready.local", role: "User", org: "BriefReady Demo", demo: true });
+  const submit = async e => {
+    e.preventDefault(); if (busy) return; setBusy(true); setErr("");
+    try {
+      const email = f.email.trim().toLowerCase();
+      if (!window.BriefReadyAPI) throw new Error("API client did not load. Refresh the page and try again.");
+      const u = mode === "signup"
+        ? await window.BriefReadyAPI.signup({ name: f.name.trim(), email, password: f.pw, organisation: f.org.trim() || "My workspace" })
+        : await window.BriefReadyAPI.login({ email, password: f.pw });
+      login({ ...u, role: "User", org: u.organisation || "My workspace" });
+    } catch (x) { setErr(x.message || "Could not connect to the server."); } finally { setBusy(false); }
+  };
+  return h("div", { className: "aw" }, h("div", { className: "ac" },
+    h("button", { className: "back", onClick: back }, "← Back to Home"),
+    h(Logo), h("p", { className: "sub", style: { textAlign: "center", margin: "6px auto 0" } }, "Client brief clarity made simple"),
+    h("div", { className: "at", role: "tablist" }, h("button", { className: mode === "login" ? "on" : "", onClick: () => { setMode("login"); setErr(""); } }, "Login"), h("button", { className: mode === "signup" ? "on" : "", onClick: () => { setMode("signup"); setErr(""); } }, "Sign Up")),
+    h("form", { onSubmit: submit },
+      err ? h("div", { className: "warn", role: "alert" }, err) : null,
+      mode === "signup" ? h("div", { className: "fg" }, h("label", { htmlFor: "an" }, "Full Name"), h("input", { id: "an", type: "text", required: true, maxLength: 100, value: f.name, onChange: s("name"), placeholder: "Your full name" })) : null,
+      h("div", { className: "fg" }, h("label", { htmlFor: "ae" }, "Email Address"), h("input", { id: "ae", type: "email", required: true, value: f.email, onChange: s("email"), placeholder: "Your email" })),
+      h("div", { className: "fg" }, h("label", { htmlFor: "ap" }, "Password ", mode === "signup" ? h("small", { className: "sub" }, "(min 8 characters)") : null), h("input", { id: "ap", type: "password", required: true, minLength: mode === "signup" ? 8 : 1, value: f.pw, onChange: s("pw"), placeholder: "Enter your password" })),
+      mode === "signup" ? h("div", { className: "fg" }, h("label", { htmlFor: "ao" }, "Organisation name"), h("input", { id: "ao", type: "text", value: f.org, onChange: s("org"), placeholder: "Company or studio name" })) : null,
+      h("button", { disabled: busy, className: "btn lg" + (mode === "login" ? "" : " green"), style: { width: "100%" } }, busy ? "Please wait…" : mode === "login" ? "Login" : "Create Account")),
+    mode === "login" ? h("div", null, h("div", { className: "or" }, h("i"), h("span", null, "OR TRY WITHOUT SIGNUP"), h("i")),
+      h("button", { type: "button", className: "btn ghost", style: { width: "100%" }, onClick: demoLogin }, "👤 Demo User"),
+      h("p", { className: "sub", style: { textAlign: "center", fontSize: ".78rem", margin: "8px auto 0" } }, "Demo accounts need no password. Analysis results are never saved.")) : null,
+    h("p", { className: "sub", style: { textAlign: "center", fontSize: ".78rem", margin: "14px auto 0" } }, "Your account is stored securely on the BriefReady server.")));
+}
+function App() {
+  const [user, setUser] = useState(() => store.get("br_session", null)), [page, setPage] = useState("landing"), [mode, setMode] = useState("login");
+  useEffect(() => { if(user && !user.demo) { if(!window.BriefReadyAPI?.hasToken()) { store.del("br_session"); setUser(null); return; } window.BriefReadyAPI.me().catch(() => { store.del("br_session"); setUser(null); }); } }, []);
+  const login = u => { const s = { id:u.id, name: u.name, email: u.email, role: u.role || "User", org: u.org || u.organisation || "My workspace", demo: !!u.demo }; store.set("br_session", s); setUser(s); window.scrollTo(0, 0); };
+  const logout = () => { if (window.BriefReadyAPI) window.BriefReadyAPI.logout(); store.del("br_session"); setUser(null); setPage("landing"); window.scrollTo(0, 0); };
+  const go = p => { if (p === "login" || p === "signup") setMode(p); setPage(p); window.scrollTo(0, 0); };
+  if (user) return h(Workspace, { user, logout });
+  return page === "landing" ? h(Landing, { go }) : h(Auth, { mode, setMode, login, back: () => setPage("landing") });
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
