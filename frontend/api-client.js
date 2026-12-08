@@ -1,7 +1,7 @@
 // Include this file before the app script when connecting the UI to the API.
 // Usage: BriefReadyAPI.signup(...), login(...), listProjects(), createProject(payload), updateProject(id,payload), etc.
 (() => {
-  const API_BASE = window.BR_API_BASE || 'http://localhost:4000/api';
+  const API_BASE = window.BR_API_BASE || 'https://briefready-backend-878n.onrender.com';
   const tokenKey = 'briefready_access_token';
   const getToken = () => localStorage.getItem(tokenKey);
   const setToken = token => localStorage.setItem(tokenKey, token);
